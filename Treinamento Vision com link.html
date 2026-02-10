@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vision Pro: Treinamento de Execução Orçamentária</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .chart-container { position: relative; width: 100%; height: 320px; max-height: 400px; }
+        .nav-active { border-left: 4px solid #2563eb; background-color: #eff6ff; color: #1e40af; }
+        .concept-badge { background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+        .mentor-card { border-top: 4px solid #10b981; }
+        .warning-pulse { animation: pulse-red 2s infinite; }
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+        
+        .btn-vision {
+            background-color: #2563eb;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-vision:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Header & Fundamentals -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-[1600px] mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-600 rounded flex items-center justify-center text-white font-bold text-xl">V</div>
+                <h1 class="text-xl font-bold tracking-tight">Vision <span class="text-slate-400 font-normal">| Treinamento Executivo</span></h1>
+            </div>
+            
+            <div class="flex gap-4 items-center">
+                <div class="hidden md:flex flex-col items-end border-r border-slate-200 pr-4">
+                    <span class="text-[10px] text-slate-400 uppercase font-bold">Fonte de Dados</span>
+                    <span class="text-xs font-semibold italic text-blue-700">Tabela AKD (Regime de Caixa)</span>
+                </div>
+                
+                <div class="flex gap-2">
+                    <button onclick="window.location.reload()" class="bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded text-xs font-medium transition-colors">Reiniciar Guia</button>
+                    <!-- Link Principal para o Vision -->
+                    <a href="https://sistemas.int.cagece.com.br/vision/" target="_blank" class="btn-vision text-white px-4 py-2 rounded text-xs font-bold flex items-center gap-2 shadow-sm">
+                        Acessar Vision Real
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-[1600px] mx-auto p-6 grid grid-cols-12 gap-6">
+        
+        <!-- Sidebar Navigation -->
+        <nav class="col-span-12 lg:col-span-2 space-y-1">
+            <p class="text-[10px] font-bold text-slate-400 uppercase mb-4 px-3 tracking-widest">Dashboards</p>
+            <button onclick="showScreen('geral')" id="btn-geral" class="nav-active w-full text-left px-4 py-3 rounded-r-lg text-sm font-medium transition-all">1. Visão Geral</button>
+            <button onclick="showScreen('mensal')" id="btn-mensal" class="w-full text-left px-4 py-3 rounded-r-lg text-sm font-medium text-slate-500 hover:bg-slate-50 transition-all border-l-4 border-transparent">2. Saldos Mensais</button>
+            
+            <p class="text-[10px] font-bold text-slate-400 uppercase mb-4 mt-8 px-3 tracking-widest text-wrap">Cubos Orçamentários</p>
+            <button onclick="showScreen('cubo-tipo')" id="btn-cubo-tipo" class="w-full text-left px-4 py-3 rounded-r-lg text-sm font-medium text-slate-500 hover:bg-slate-50 transition-all border-l-4 border-transparent">3. Por Tipo de Gasto</button>
+            <button onclick="showScreen('cubo-cc')" id="btn-cubo-cc" class="w-full text-left px-4 py-3 rounded-r-lg text-sm font-medium text-slate-500 hover:bg-slate-50 transition-all border-l-4 border-transparent">4. Por Centros de Custos</button>
+            <button onclick="showScreen('cubo-conta')" id="btn-cubo-conta" class="w-full text-left px-4 py-3 rounded-r-lg text-sm font-medium text-slate-500 hover:bg-slate-50 transition-all border-l-4 border-transparent">5. Por CC / Conta</button>
+            
+            <p class="text-[10px] font-bold text-slate-400 uppercase mb-4 mt-8 px-3 tracking-widest">Base de Dados</p>
+            <button onclick="showScreen('analitico')" id="btn-analitico" class="w-full text-left px-4 py-3 rounded-r-lg text-sm font-medium text-slate-500 hover:bg-slate-50 transition-all border-l-4 border-transparent">6. Dados Detalhados</button>
+
+            <div class="mt-12 p-4 bg-amber-50 rounded-lg border border-amber-100 warning-pulse cursor-help" onclick="scrollToWarning()">
+                <p class="text-[10px] font-bold text-amber-700 uppercase mb-1">Cuidado!</p>
+                <p class="text-xs text-amber-800 leading-tight">O filtro multianual distorce os saldos. Saiba por quê.</p>
+            </div>
+        </nav>
+
+        <!-- Main Display -->
+        <div class="col-span-12 lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            
+            <div class="p-6 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                <div>
+                    <h2 id="screen-title" class="text-lg font-bold text-slate-800">Visão Geral da Execução</h2>
+                    <p id="screen-subtitle" class="text-sm text-slate-500">Consolidado macro e indicadores de topo.</p>
+                </div>
+                <div class="flex gap-2">
+                    <span class="concept-badge">Tabela AKD</span>
+                    <span class="concept-badge">Filtro Ativo: 2026</span>
+                </div>
+            </div>
+
+            <!-- Dashboard Mockup Content -->
+            <div class="p-6 min-h-[500px]">
+                
+                <!-- Screen: Geral -->
+                <div id="view-geral" class="view-content space-y-6">
+                    <div class="grid grid-cols-4 gap-4">
+                        <div class="bg-blue-50 p-4 rounded border border-blue-100"><p class="text-[10px] font-bold text-blue-600 uppercase">Orçado</p><p class="text-xl font-bold">R$ 3,05 Bi</p></div>
+                        <div class="bg-slate-50 p-4 rounded border border-slate-100"><p class="text-[10px] font-bold text-slate-500 uppercase">Empenhado</p><p class="text-xl font-bold">R$ 57,16 Mi</p></div>
+                        <div class="bg-green-50 p-4 rounded border border-green-100"><p class="text-[10px] font-bold text-green-600 uppercase">Realizado</p><p class="text-xl font-bold text-green-700">R$ 141,08 Mi</p></div>
+                        <div class="bg-slate-50 p-4 rounded border border-slate-100"><p class="text-[10px] font-bold text-slate-500 uppercase">Saldo</p><p class="text-xl font-bold">R$ 2,86 Bi</p></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="border rounded p-4 shadow-inner bg-slate-50">
+                            <h4 class="text-xs font-bold mb-4 uppercase text-slate-400">Distribuição por Classes</h4>
+                            <div class="chart-container"><canvas id="chartGeralClasses"></canvas></div>
+                        </div>
+                        <div class="border rounded p-4 shadow-inner bg-slate-50">
+                            <h4 class="text-xs font-bold mb-4 uppercase text-slate-400">Execução por Diretoria</h4>
+                            <div class="chart-container"><canvas id="chartGeralDir"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Screen: Mensal -->
+                <div id="view-mensal" class="view-content hidden space-y-6">
+                    <div class="border rounded p-4 shadow-inner bg-slate-50">
+                        <h4 class="text-xs font-bold mb-4 uppercase text-slate-400">Evolução dos Saldos por Competência (Acumulado)</h4>
+                        <div class="chart-container"><canvas id="chartMensal"></canvas></div>
+                    </div>
+                    <div class="overflow-x-auto rounded border border-slate-200">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-slate-100 text-slate-500">
+                                <tr><th class="p-2">Mês</th><th class="p-2 text-right">Orçado</th><th class="p-2 text-right">Realizado</th><th class="p-2 text-right">Saldo</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr><td class="p-2 font-medium">01/2026</td><td class="p-2 text-right">332.912.720,62</td><td class="p-2 text-right">155.739.843,22</td><td class="p-2 text-right text-blue-600 font-bold">177.172.877,40</td></tr>
+                                <tr><td class="p-2 font-medium">02/2026</td><td class="p-2 text-right">270.011.085,09</td><td class="p-2 text-right">42.504.194,07</td><td class="p-2 text-right text-blue-600 font-bold">227.506.891,02</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Screen: Cubos -->
+                <div id="view-cubo" class="view-content hidden">
+                    <div class="bg-slate-800 rounded-lg p-6 text-white mb-6">
+                        <h4 class="text-sm font-bold flex items-center gap-2 mb-2"><span class="w-2 h-2 bg-green-500 rounded-full"></span> Simulador de Cubo Orçamentário</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed italic">Explore a profundidade dos dados utilizando o drill-down.</p>
+                    </div>
+                    <div id="cubo-dynamic-content" class="space-y-2">
+                        <!-- Conteúdo injetado via JS -->
+                    </div>
+                </div>
+
+                <!-- Screen: Analítico -->
+                <div id="view-analitico" class="view-content hidden space-y-4">
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" placeholder="Pesquisar fornecedor ou contrato..." class="flex-1 bg-slate-50 border border-slate-200 rounded px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                        <button class="bg-slate-800 text-white px-4 py-2 rounded text-xs font-bold flex items-center gap-2 hover:bg-black transition-colors">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            Exportar para Auditoria
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto rounded border border-slate-200">
+                        <table class="w-full text-[10px] text-left">
+                            <thead class="bg-slate-100 text-slate-600 font-bold">
+                                <tr><th class="p-2 border-b">DATA LANC.</th><th class="p-2 border-b">DIRETORIA</th><th class="p-2 border-b">CONTA ORÇ. DESCRIÇÃO</th><th class="p-2 border-b">FORNECEDOR</th><th class="p-2 border-b text-right">VALOR</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr><td class="p-2">01/01/2026</td><td class="p-2 font-bold">DDO</td><td class="p-2 text-blue-600">ALMOX TECNICO AGUA E ESGOTO</td><td class="p-2 font-medium">CAGECE - INTERNO</td><td class="p-2 text-right font-mono">1.250,00</td></tr>
+                                <tr class="bg-blue-50/30"><td class="p-2">02/01/2026</td><td class="p-2 font-bold">DFR</td><td class="p-2 text-blue-600">SERVICOS DE DETECCAO VAZAMENTOS</td><td class="p-2 font-medium">SOLUCOES HIDRICAS LTDA</td><td class="p-2 text-right font-mono">45.890,22</td></tr>
+                                <tr><td class="p-2">05/01/2026</td><td class="p-2 font-bold">DGC</td><td class="p-2 text-blue-600">PESSOAL - FOLHA DE AUTONOMOS</td><td class="p-2 font-medium">-</td><td class="p-2 text-right font-mono">12.300,55</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Mentor / Analysis Guide -->
+        <aside class="col-span-12 lg:col-span-3 space-y-6">
+            
+            <div class="mentor-card bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h3 class="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="text-xl">🧠</span> Mentor de Análise
+                </h3>
+                <div id="mentor-content" class="space-y-4 text-sm text-slate-600 leading-relaxed">
+                    <!-- Conteúdo de análise dinâmico -->
+                </div>
+            </div>
+
+            <div class="bg-blue-900 p-6 rounded-xl text-white shadow-lg">
+                <h4 class="text-xs font-bold text-blue-300 uppercase mb-2">Conceito de Negócio</h4>
+                <p class="text-xs leading-relaxed opacity-90">Este dashboard é focado estritamente em <strong>SAÍDAS</strong>. Investimentos e Receitas não estão presentes para não distorcer o acompanhamento do custeio operacional.</p>
+                <div class="mt-4 pt-4 border-t border-blue-800">
+                    <p class="text-[10px] text-blue-300 uppercase font-bold mb-2">Checklist de Decisão:</p>
+                    <ul id="decision-questions" class="text-xs space-y-2 list-disc pl-4 italic opacity-80">
+                        <!-- Perguntas injetadas aqui -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Botão Secundário de Suporte -->
+            <div class="p-4 bg-slate-50 border border-dashed border-slate-300 rounded-xl">
+                <p class="text-[10px] font-bold text-slate-400 uppercase mb-2 text-center">Fim da Teoria</p>
+                <a href="https://sistemas.int.cagece.com.br/vision/" target="_blank" class="w-full py-3 bg-white border border-blue-600 text-blue-600 rounded-lg text-xs font-bold flex items-center justify-center gap-2 hover:bg-blue-50 transition-colors">
+                    Iniciar Análise Real no Vision
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- Multi-year Warning Lab -->
+        <section id="warning-lab" class="col-span-12 mt-6 bg-red-50 border border-red-200 rounded-xl p-8">
+            <div class="grid grid-cols-12 gap-8 items-center">
+                <div class="col-span-12 lg:col-span-5">
+                    <h3 class="text-red-700 font-bold text-2xl flex items-center gap-3 mb-4">
+                        <span class="text-3xl">⚠️</span> Alerta Crítico: Filtros
+                    </h3>
+                    <p class="text-red-800 mb-6 font-medium leading-relaxed">
+                        Ao filtrar mais de 1 ano, os saldos **acumulam entre os exercícios** e distorcem completamente a análise do orçamento anual. O correto é sempre analisar ano a ano.
+                    </p>
+                    <div class="bg-white p-5 rounded-xl border border-red-100 shadow-sm flex flex-col gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="flex-1">
+                                <p class="text-xs text-slate-500 uppercase font-bold">Simulação de Risco:</p>
+                                <p class="text-sm font-bold">Filtro Selecionado: 2025 + 2026</p>
+                            </div>
+                            <button onclick="toggleFilterError()" id="btn-toggle-error" class="bg-red-600 text-white px-6 py-2 rounded-full text-xs font-bold shadow-lg hover:bg-red-700 transition-all">Ver Distorção</button>
+                        </div>
+                        <div id="error-alert-box" class="hidden bg-red-600 text-white p-3 rounded-lg text-xs font-bold animate-bounce text-center">
+                            ERRO IDENTIFICADO: Saldo somando dois exercícios diferentes!
+                        </div>
+                    </div>
+                </div>
+                <div class="col-span-12 lg:col-span-7 bg-white rounded-xl p-4 border border-red-100">
+                    <h4 class="text-xs font-bold mb-4 uppercase text-slate-400 text-center">Visualização do Impacto (Saldo Acumulado)</h4>
+                    <div class="chart-container"><canvas id="chartWarning"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-12 mt-12 border-t-4 border-blue-600">
+        <div class="max-w-[1600px] mx-auto px-6 grid grid-cols-12 gap-8">
+            <div class="col-span-12 lg:col-span-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-8 h-8 bg-blue-600 rounded flex items-center justify-center text-white font-bold">V</div>
+                    <span class="text-white font-bold uppercase tracking-widest">Manual Digital Vision</span>
+                </div>
+                <p class="text-sm leading-relaxed max-w-md">Treinamento avançado para gestores. Utilize as informações aqui consolidadas para fundamentar suas decisões orçamentárias na plataforma oficial da Cagece.</p>
+            </div>
+            <div class="col-span-12 lg:col-span-6 lg:text-right flex flex-col items-end justify-center">
+                <p class="text-xs font-bold text-white uppercase mb-4 tracking-widest">Canais de Suporte & Acesso</p>
+                <div class="flex flex-col gap-3 items-end">
+                    <p class="text-sm">Inconsistência nos dados? Contate a <strong>GEORC</strong>.</p>
+                    <!-- CTA de Encerramento -->
+                    <a href="https://sistemas.int.cagece.com.br/vision/" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl text-lg font-bold transition-all shadow-xl hover:scale-105">
+                        Ir para o Vision Agora ↗
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Gerenciamento de Telas ---
+        let charts = {};
+        let errorSimulated = false;
+
+        const screenData = {
+            'geral': {
+                title: 'Visão Geral da Execução',
+                subtitle: 'Monitoramento macro de KPIs e distribuição orçamentária.',
+                mentor: '<p>Este painel dá a "foto" da diretoria. Foque no gráfico de <strong>Execução por Diretoria</strong>.</p><p><strong>Interpretando Desvios:</strong> Se uma diretoria tem execução muito superior à média, clique na barra dela para filtrar as demais telas e encontrar o motivo.</p>',
+                questions: ['A meta orçamentada foi respeitada até agora?', 'Qual classe de saída tem maior peso hoje?']
+            },
+            'mensal': {
+                title: 'Dashboard: Saldos Mensais',
+                subtitle: 'Análise temporal e sazonalidade dos desembolsos.',
+                mentor: '<p>Acompanhe a curva de <strong>Realizado Acumulado</strong>. Ela deve ser constante. Picos indicam sazonalidade (ex: pagamento de encargos ou novos contratos).</p>',
+                questions: ['O saldo acumulado é suficiente para os meses restantes?', 'Existe sazonalidade atípica neste exercício?']
+            },
+            'cubo-tipo': {
+                title: 'Cubo: Tipo de Gasto',
+                subtitle: 'Natureza das despesas detalhadas por categoria.',
+                mentor: '<p>Utilize esta visão para saber <strong>NO QUE</strong> o dinheiro está sendo gasto (Pessoal, Serviços, Energia).</p><p>Dica: Clique no (+) para ver os sub-elementos de despesa.</p>',
+                questions: ['Qual tipo de gasto é o principal ofensor?', 'A categoria "Serviços" está dentro do previsto?']
+            },
+            'cubo-cc': {
+                title: 'Cubo: Centros de Custos',
+                subtitle: 'Hierarquia orçamentária por unidade responsável.',
+                mentor: '<p>Visão de <strong>Quem</strong> gasta. Navegue da Diretoria até a Gerência para responsabilização orçamentária.</p>',
+                questions: ['Qual unidade de custo está operando no limite?', 'É possível remanejar saldo entre unidades?']
+            },
+            'cubo-conta': {
+                title: 'Cubo: CC / Conta Contábil',
+                subtitle: 'Máxima granularidade para análise técnica.',
+                mentor: '<p>Nível máximo de detalhe contábil. Cruza a unidade com a conta do plano.</p>',
+                questions: ['O lançamento foi classificado na conta correta?', 'A auditoria orçamentária bate com a contábil?']
+            },
+            'analitico': {
+                title: 'Base de Dados Analítica',
+                subtitle: 'Informação bruta para auditoria de lançamentos.',
+                mentor: '<p>Fato gerador: aqui você vê o <strong>fornecedor</strong> e o <strong>contrato</strong>. Útil para conciliação bancária e auditoria.</p>',
+                questions: ['Quem é o fornecedor deste gasto elevado?', 'Qual o número do contrato para conferência?']
+            }
+        };
+
+        function showScreen(viewId) {
+            // UI Update
+            document.querySelectorAll('.view-content').forEach(v => v.classList.add('hidden'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('nav-active', 'text-blue-800'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.add('text-slate-500'));
+
+            const data = screenData[viewId];
+            document.getElementById('screen-title').innerText = data.title;
+            document.getElementById('screen-subtitle').innerText = data.subtitle;
+            document.getElementById('mentor-content').innerHTML = data.mentor;
+            
+            const qList = document.getElementById('decision-questions');
+            qList.innerHTML = data.questions.map(q => `<li>${q}</li>`).join('');
+
+            if (viewId.startsWith('cubo')) {
+                document.getElementById('view-cubo').classList.remove('hidden');
+                renderCuboContent(viewId);
+            } else {
+                document.getElementById('view-' + viewId).classList.remove('hidden');
+            }
+
+            document.getElementById('btn-' + viewId).classList.add('nav-active');
+            document.getElementById('btn-' + viewId).classList.remove('text-slate-500');
+            initChartsFor(viewId);
+        }
+
+        function renderCuboContent(type) {
+            const container = document.getElementById('cubo-dynamic-content');
+            let items = [];
+            if(type === 'cubo-tipo') items = ['PESSOAL', 'SERVICOS', 'ENERGIA ELETRICA', 'MATERIAIS DE TRATAMENTO'];
+            else if(type === 'cubo-cc') items = ['DDO - DIRETORIA DE OPERACOES', 'DFR - DIRETORIA FINANCEIRA', 'DGC - DIRETORIA GERAL'];
+            else items = ['7101010101 - CONTA AGUA BRUTA', '7103010101 - CONTA ENERGIA ELETRICA'];
+
+            container.innerHTML = items.map(it => `
+                <div class="flex items-center justify-between p-3 bg-white border border-slate-200 rounded hover:border-blue-400 transition-all cursor-pointer group">
+                    <div class="flex items-center gap-3">
+                        <span class="text-blue-600 font-bold text-sm">+</span>
+                        <span class="text-xs font-semibold text-slate-700">${it}</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] text-slate-400 block uppercase">Saldo Disponível</span>
+                        <span class="text-xs font-mono font-bold text-green-600">R$ 1.250.000,00</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function initChartsFor(view) {
+            if(view === 'geral') {
+                if(charts.c1) charts.c1.destroy();
+                charts.c1 = new Chart(document.getElementById('chartGeralClasses'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Operacionais', 'Financeiras', 'Financiamento'],
+                        datasets: [{ label: 'Saldo (Bi)', data: [2.19, 0.05, 0.36], backgroundColor: '#2563eb' }]
+                    },
+                    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+                if(charts.c2) charts.c2.destroy();
+                charts.c2 = new Chart(document.getElementById('chartGeralDir'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['DDO', 'DFR', 'DGC', 'DGP', 'DMC', 'DNI'],
+                        datasets: [{ label: 'Execução %', data: [9.3, 3.1, 7.9, 4.8, 5.1, 9.5], backgroundColor: '#10b981' }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+            }
+            if(view === 'mensal') {
+                if(charts.c3) charts.c3.destroy();
+                charts.c3 = new Chart(document.getElementById('chartMensal'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+                        datasets: [
+                            { type: 'line', label: 'Realizado Acum.', data: [150, 195, 200, 200, 200, 200], borderColor: '#2563eb' },
+                            { type: 'bar', label: 'Orçado', data: [332, 270, 289, 338, 271, 351], backgroundColor: '#bfdbfe' }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+        }
+
+        // --- Alerta Lab ---
+        function initWarningChart() {
+            charts.warning = new Chart(document.getElementById('chartWarning'), {
+                type: 'bar',
+                data: {
+                    labels: ['Saldos 2026'],
+                    datasets: [{ label: 'Valor Exibido', data: [2860000000], backgroundColor: '#2563eb' }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 6000000000 } } }
+            });
+        }
+
+        function toggleFilterError() {
+            errorSimulated = !errorSimulated;
+            const btn = document.getElementById('btn-toggle-error');
+            const alertBox = document.getElementById('error-alert-box');
+            
+            if(errorSimulated) {
+                btn.innerText = "Corrigir Filtro (Ano a Ano)";
+                btn.classList.replace('bg-red-600', 'bg-slate-800');
+                alertBox.classList.remove('hidden');
+                charts.warning.data.datasets[0].data = [5720000000]; // Soma errada
+                charts.warning.data.datasets[0].backgroundColor = '#ef4444';
+                charts.warning.data.datasets[0].label = "Distorção (2025+2026)";
+            } else {
+                btn.innerText = "Simular Distorção";
+                btn.classList.replace('bg-slate-800', 'bg-red-600');
+                alertBox.classList.add('hidden');
+                charts.warning.data.datasets[0].data = [2860000000];
+                charts.warning.data.datasets[0].backgroundColor = '#2563eb';
+                charts.warning.data.datasets[0].label = "Valor Correto (2026)";
+            }
+            charts.warning.update();
+        }
+
+        function scrollToWarning() {
+            document.getElementById('warning-lab').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.onload = () => {
+            showScreen('geral');
+            initWarningChart();
+        };
+    </script>
+</body>
+</html>
